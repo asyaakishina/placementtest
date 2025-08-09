@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>English Quest: Placement Adventure</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      min-height: 100vh;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      background: #fff;
+      color: #333;
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 800px;
+      padding: 30px;
+      text-align: center;
+    }
+    h1 {
+      color: #1e3c72;
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #555;
+      font-size: 18px;
+      margin-bottom: 25px;
+    }
+    .progress-container {
+      margin: 20px 0;
+    }
+    .progress-bar {
+      height: 12px;
+      background: #e0e0e0;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #4caf50;
+      transition: width 0.4s ease;
+    }
+    .progress-text {
+      font-size: 16px;
+      color: #666;
+    }
+    #question-container {
+      font-size: 20px;
+      margin: 25px 0;
+      min-height: 60px;
+      color: #2c3e50;
+      line-height: 1.6;
+    }
+    #options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .option {
+      padding: 16px;
+      background: #f8f9fa;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 18px;
+      text-align: left;
+    }
+    .option:hover {
+      background: #e8f4fd;
+      border-color: #9ec5ff;
+    }
+    .option.correct {
+      background: #d4edda;
+      border-color: #c3e6cb;
+      color: #155724;
+    }
+    .option.incorrect {
+      background: #f8d7da;
+      border-color: #f5c6cb;
+      color: #721c24;
+    }
+    button#submit-btn {
+      padding: 14px 28px;
+      font-size: 18px;
+      background: #1e3c72;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button#submit-btn:hover {
+      background: #1a3365;
+    }
+    button.next-btn {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button.next-btn:hover {
+      background: #218838;
+    }
+    #result-container {
+      font-size: 18px;
+      margin-top: 30px;
+      color: #333;
+      line-height: 1.7;
+      text-align: left;
+    }
+    .level-result {
+      font-size: 28px;
+      font-weight: bold;
+      color: #1e3c72;
+      margin: 15px 0;
+    }
+    .restart-btn {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    .restart-btn:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌍 English Quest</h1>
+    <p class="subtitle">Answer 80 questions to find your level!</p>
+
+    <div class="progress-container">
+      <div class="progress-text">Question <span id="current">1</span> of 80</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="question-container">Loading...</div>
+
+    <div id="options-container"></div>
+
+    <button id="submit-btn">Submit Answer</button>
+
+    <div id="result-container"></div>
+  </div>
+
+  <script>
+    // === ВСЕ 80 ВОПРОСОВ ИЗ PDF ===
+    const questions = [
+      { question: "This man has dark _______________", options: ["heads", "head", "hairs", "hair"], correctAnswer: "hair" },
+      { question: "and a _______________", options: ["beard", "barber", "moustaches", "facehair"], correctAnswer: "beard" },
+      { question: "He is _______________ a jacket", options: ["wearing", "carrying", "having", "holding"], correctAnswer: "wearing" },
+      { question: "and he is _______________ a piece of paper.", options: ["wearing", "holding", "having", "getting"], correctAnswer: "holding" },
+      { question: "He is sitting at his _______________", options: ["chair", "desk", "office", "room"], correctAnswer: "desk" },
+      { question: "perhaps he is _______________", options: ["work", "at work", "business", "on job"], correctAnswer: "at work" },
+      { question: "You arrive at a party at 8 p.m. What do you say?", options: ["Goodnight", "Good-bye", "Good evening", "Good afternoon"], correctAnswer: "Good evening" },
+      { question: "Someone offers you a drink. You don’t want it. What do you say?", options: ["Thank you", "Please", "No, thank you", "No, please"], correctAnswer: "No, thank you" },
+      { question: "Henderson _______________ going to work.", options: ["likes not", "don’t like", "doesn’t like", "not like"], correctAnswer: "doesn’t like" },
+      { question: "_______________ early in the morning?", options: ["Does he get up", "Gets he up", "Do he get up", "Get he up"], correctAnswer: "Does he get up" },
+      { question: "He _______________ to drive a car.", options: ["am learning", "learning", "is learning", "are learning"], correctAnswer: "is learning" },
+      { question: "A train is _______________ a bus.", options: ["more quickly", "quickly", "quicker than", "more quick"], correctAnswer: "quicker than" },
+      { question: "He _______________ swim very well.", options: ["not can", "cannot", "doesn’t can", "don’t can"], correctAnswer: "cannot" },
+      { question: "_______________ the bus to work.", options: ["Always Roberts catches", "Roberts always catches", "Roberts catches always", "Roberts does always catches"], correctAnswer: "Roberts always catches" },
+      { question: "Peter works in London. _______________", options: ["He goes there by train", "He there goes by train", "He goes by traint here", "There goes he by train"], correctAnswer: "He goes there by train" },
+      { question: "_______________ TV last night.", options: ["Did he watch", "Watched he", "Did he watched", "Does he watch"], correctAnswer: "Did he watch" },
+      { question: "I spoke slowly, but he _______________ understand me.", options: ["canned not", "didn’t can", "didn’t could", "could not"], correctAnswer: "could not" },
+      { question: "He made _______________ last year.", options: ["many money", "much money", "a lot of money", "lots money"], correctAnswer: "a lot of money" },
+      { question: "I asked him _______________", options: ["to not go away", "to go not away", "not to go away", "go not away"], correctAnswer: "not to go away" },
+      { question: "He used to live _______________ London.", options: ["on", "in", "to", "at"], correctAnswer: "in" },
+      { question: "James _______________ to him on the phone.", options: ["spoked", "speaked", "spoke", "spoken"], correctAnswer: "spoke" },
+      { question: "“Quiet, please – I _______________”", options: ["am doing a test!", "do a test!", "doing a test!", "does a test!"], correctAnswer: "am doing a test!" },
+      { question: "I won’t go to Cambridge if it _______________ tomorrow.", options: ["rain", "would rain", "rains", "raining"], correctAnswer: "rains" },
+      { question: "While he _______________ to London he saw an accident.", options: ["was driving", "drives", "drove", "had driven"], correctAnswer: "was driving" },
+      { question: "Millions of cigarettes _______________ every year.", options: ["is smoke", "are smoking", "are smoked", "are smoke"], correctAnswer: "are smoked" },
+      { question: "He has a _______________ experience in marketing in Europe.", options: ["grand", "wide", "large", "great"], correctAnswer: "wide" },
+      { question: "I remember _______________ him in London.", options: ["of meeting", "to meet", "to meeting", "meeting"], correctAnswer: "meeting" },
+      { question: "But I saw him in Frankfurt _______________", options: ["3 years ago", "for 3 years", "before 3 years", "since 3 years"], correctAnswer: "3 years ago" },
+      { question: "Could you look _______________ the blackboard and read what is on it?", options: ["to", "on", "for", "at"], correctAnswer: "at" },
+      { question: "Smith went abroad last year. _______________ abroad before.", options: ["He had never been", "He had been never", "He never went", "He went never"], correctAnswer: "He had never been" },
+      { question: "The last Olympic Games _______________ in Athens.", options: ["were helded", "was holded", "were held", "were hold"], correctAnswer: "were held" },
+      { question: "He took _______________ cheese.", options: ["all of", "all", "the all", "all of the"], correctAnswer: "all of the" },
+      { question: "The committee held a _______________ last week.", options: ["meeting", "gathering", "session", "sitting"], correctAnswer: "meeting" },
+      { question: "I _______________ the Prime Minister’s speech very carefully.", options: ["heard to", "heard", "listened to", "overheard"], correctAnswer: "listened to" },
+      { question: "He would have known that, if he _______________ the meeting.", options: ["had attended", "would have attended", "has attended", "would attend"], correctAnswer: "had attended" },
+      { question: "Would you mind _______________ the door?", options: ["open", "to open", "opening", "to opening"], correctAnswer: "opening" },
+      { question: "In August he _______________ for us for 25 years.", options: ["will have worked", "will work", "is going to work", "will be working"], correctAnswer: "will have worked" },
+      { question: "_______________ since I came back to the office?", options: ["Did Robinson telephone", "Was Robinson telephoning", "telephoned Robinson", "Has Robinson telephoned"], correctAnswer: "Has Robinson telephoned" },
+      { question: "He speaks English very well _______________ he’s only 12.", options: ["whereas", "despite", "in spite", "although"], correctAnswer: "although" },
+      { question: "“Don’t do that,” I said. I _______________ him not to do that.", options: ["talked", "told", "spoke", "said"], correctAnswer: "told" },
+      { question: "He never takes risks. He’s a very _______________ man.", options: ["mindful", "anxious", "attentive", "cautious"], correctAnswer: "cautious" },
+      { question: "I’d like to put _______________ a suggestion, if I may.", options: ["forward", "over", "across", "through"], correctAnswer: "forward" },
+      { question: "I _______________ this test for at least half an hour now.", options: ["do", "am doing", "have done", "have been doing"], correctAnswer: "have been doing" },
+      { question: "I’ll speak to him when he _______________.", options: ["will arrive", "is arriving", "arrives", "would arrive"], correctAnswer: "arrives" },
+      { question: "“Can you come tomorrow?” He asked _______________ tomorrow.", options: ["if I come", "that i come", "if I could come", "that I can come"], correctAnswer: "if I could come" },
+      { question: "He hasn’t come again today. If he doesn’t come, _______________ what to do tomorrow.", options: ["he wouldn’t know", "he didn’t know", "he will not have known", "he won’t know"], correctAnswer: "he won’t know" },
+      { question: "Mr and Mrs Wallace want to buy a house... 'I spoke to you on the phone _______________ is my husband.'", options: ["This", "It", "He", "That"], correctAnswer: "This" },
+      { question: "How do you do _______________ sit down.", options: ["You", "Please", "Now", "Let"], correctAnswer: "Please" },
+      { question: "I understand... that you’re _______________", options: ["intending", "interesting", "intended", "interested"], correctAnswer: "interested" },
+      { question: "in buying a property... is that _______________?", options: ["true", "possible", "not", "right"], correctAnswer: "right" },
+      { question: "Well the price is right, but – er – well, we _______________ a problem.", options: ["make", "have", "are", "seem"], correctAnswer: "have" },
+      { question: "Longer _______________ that.", options: ["than", "that", "as", "to"], correctAnswer: "than" },
+      { question: "Yes, I suppose it is – and we want to settle back here _______________", options: ["because", "and", "but", "so"], correctAnswer: "but" },
+      { question: "we have very different ideas of the _______________ of place we’d like to live in.", options: ["kind", "piece", "shape", "area"], correctAnswer: "kind" },
+      { question: "Yes, you see _______________ prefer to live in town...", options: ["I", "I’d", "we", "we’d"], correctAnswer: "I’d" },
+      { question: "And I am really keen to live in _______________ country.", options: ["the", "a", "some", "-"], correctAnswer: "the" },
+      { question: "I want a big garden. I want a new view. I want to be _______________ to go for walks.", options: ["able", "possible", "can", "allow"], correctAnswer: "able" },
+      { question: "Well, I’m sure you _______________ teach in London, in town, just as easily.", options: ["would", "might", "should", "could"], correctAnswer: "could" },
+      { question: "Yes, _______________ I think the chances of", options: ["and", "but", "so", "then"], correctAnswer: "but" },
+      { question: "getting a job _______________ probably much greater in a village school", options: ["is", "are", "will", "would"], correctAnswer: "are" },
+      { question: "and I _______________ like to be part of the community again, darling.", options: ["would", "do", "will", "shall"], correctAnswer: "would" },
+      { question: "And I want to live in a flat _______________ maintenance included.", options: ["for", "with", "and", "by"], correctAnswer: "with" },
+      { question: "You know – you pay for all the _______________ I mean...", options: ["services", "servants", "assistance", "assistants"], correctAnswer: "services" },
+      { question: "I don’t like to mend leaky _______________, and that sort of thing.", options: ["walls", "floors", "roofs", "ceilings"], correctAnswer: "ceilings" },
+      { question: "I’m _______________ there’s been a mistake. My room doesn’t have a bath.", options: ["sorry", "afraid", "anxious", "regret"], correctAnswer: "afraid" },
+      { question: "Well, I think your room is correct, sir. Room 118 _______________?", options: ["don’t you", "isn’t it", "doesn’t it", "can you"], correctAnswer: "isn’t it" },
+      { question: "_______________, could I have a bath, please?", options: ["Thus", "Well", "In spite", "Thank you"], correctAnswer: "Well" },
+      { question: "Er – I’m afraid we don’t _______________ a room with a bath and –", options: ["reserve", "get", "have", "retain"], correctAnswer: "have" },
+      { question: "Look, I’m very tired. I don’t want to _______________ but my firm always book a room with a bath.", options: ["shout", "denounce", "anger", "argue"], correctAnswer: "argue" },
+      { question: "Er – I’ll check the _______________", options: ["correspondence", "mailing", "communicate", "lettering"], correctAnswer: "correspondence" },
+      { question: "but I don’t think you were _______________ into a room with a bath.", options: ["reserved", "checked", "booked", "registered"], correctAnswer: "booked" },
+      { question: "Yes, one _______________ room.", options: ["alone", "single", "bathless", "only"], correctAnswer: "single" },
+      { question: "Well, I _______________ that it’s our mistake,", options: ["appreciate", "deprecate", "respect", "expect"], correctAnswer: "appreciate" },
+      { question: "but are you sure there’s _______________ with a bath?", options: ["not", "something", "anything", "nothing"], correctAnswer: "nothing" },
+      { question: "I’ve just flown a very long _______________ and I’m very tired...", options: ["distance", "airline", "period", "timing"], correctAnswer: "distance" },
+      { question: "Well, as I’ve said, sir, there’s _______________ nothing for tonight.", options: ["extremely", "perfectly", "absolutely", "especially"], correctAnswer: "absolutely" },
+      { question: "I’ll just have a _______________ with the manager.", options: ["word", "sentence", "phrase", "dialogue"], correctAnswer: "word" },
+      { question: "I would _______________ it.", options: ["value", "appreciate", "thank", "reward"], correctAnswer: "appreciate" },
+      { question: "I’m _______________ to have a long hot bath!", options: ["despaired", "worried", "desperate", "overwhelmed"], correctAnswer: "desperate" },
+      { question: "Don’t worry, sir! _______________ it with me.", options: ["Let", "Leave", "Give", "Stop"], correctAnswer: "Leave" }
+    ];
+
+    // === РЕЗУЛЬТАТЫ ПО УРОВНЯМ (из твоего PDF) ===
+    function getLevel(score) {
+      if (score >= 76) return { level: "C2", desc: "Very Advanced", color: "#4caf50" };
+      if (score >= 70) return { level: "C1", desc: "Advanced", color: "#8bc34a" };
+      if (score >= 62) return { level: "B2", desc: "Higher Intermediate", color: "#cddc39" };
+      if (score >= 52) return { level: "B1", desc: "Intermediate", color: "#ffe57f" };
+      if (score >= 40) return { level: "A2", desc: "Lower Intermediate", color: "#ff9800" };
+      if (score >= 24) return { level: "A1", desc: "Elementary", color: "#f44336" };
+      return { level: "Below A1", desc: "Beginner", color: "#9e9e9e" };
+    }
+
+    // === ПЕРЕМЕННЫЕ ===
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let wrongAnswers = [];
+
+    const questionEl = document.getElementById("question-container");
+    const optionsEl = document.getElementById("options-container");
+    const submitBtn = document.getElementById("submit-btn");
+    const resultEl = document.getElementById("result-container");
+    const currentQNum = document.getElementById("current");
+    const progressFill = document.getElementById("progress-fill");
+
+    // Показать вопрос
+    function showQuestion() {
+      const q = questions[currentQuestionIndex];
+      questionEl.textContent = q.question;
+      optionsEl.innerHTML = "";
+      currentQNum.textContent = currentQuestionIndex + 1;
+      progressFill.style.width = `${(currentQuestionIndex / 80) * 100}%`;
+
+      q.options.forEach(option => {
+        const button = document.createElement("button");
+        button.textContent = option;
+        button.classList.add("option");
+        button.addEventListener("click", () => selectOption(button));
+        optionsEl.appendChild(button);
+      });
+
+      submitBtn.style.display = "inline-block";
+      resultEl.innerHTML = "";
+    }
+
+    // Выбор ответа
+    function selectOption(button) {
+      const q = questions[currentQuestionIndex];
+      const allButtons = optionsEl.querySelectorAll(".option");
+      allButtons.forEach(btn => btn.disabled = true);
+
+      if (button.textContent === q.correctAnswer) {
+        button.classList.add("correct");
+        score++;
+      } else {
+        wrongAnswers.push({
+          number: currentQuestionIndex + 1,
+          question: q.question,
+          correct: q.correctAnswer
+        });
+        button.classList.add("incorrect");
+      }
+
+      allButtons.forEach(btn => {
+        if (btn.textContent === q.correctAnswer) {
+          btn.classList.add("correct");
+        }
+      });
+
+      submitBtn.style.display = "none";
+
+      const nextBtn = document.createElement("button");
+      nextBtn.textContent = currentQuestionIndex < questions.length - 1 ? "Next Question" : "See Result";
+      nextBtn.classList.add("next-btn");
+      nextBtn.addEventListener("click", nextQuestion);
+      optionsEl.appendChild(nextBtn);
+    }
+
+    // Следующий вопрос
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    // Показать результат
+    function showResult() {
+      const levelData = getLevel(score);
+      questionEl.textContent = "🏆 Test Completed!";
+      optionsEl.innerHTML = "";
+      submitBtn.style.display = "none";
+      progressFill.style.width = "100%";
+
+      let wrongList = "";
+      if (wrongAnswers.length > 0) {
+        wrongList = `
+          <p><strong>You made mistakes in these questions:</strong></p>
+          <ul style="text-align: left; margin: 15px 0; line-height: 1.6;">
+            ${wrongAnswers.slice(0, 10).map(item => 
+              `<li><strong>Q${item.number}:</strong> ${item.question}<br><span style="color: green;">Correct: "${item.correct}"</span></li>`
+            ).join('')}
+            ${wrongAnswers.length > 10 ? `<li>... and ${wrongAnswers.length - 10} more.</li>` : ''}
+          </ul>
+        `;
+      } else {
+        wrongList = "<p>🎉 Perfect! No mistakes!</p>";
+      }
+
+      resultEl.innerHTML = `
+        <p>You answered <strong>${score}/80</strong> correctly.</p>
+        <div class="level-result" style="color: ${levelData.color};">
+          Your Level: ${levelData.level} (${levelData.desc})
+        </div>
+        <p><em>Each level ≈ 120–150 hours of instruction</em></p>
+        ${wrongList}
+        <button class="restart-btn">Play Again</button>
+      `;
+
+      document.querySelector(".restart-btn").addEventListener("click", restartTest);
+    }
+
+    // Перезапуск
+    function restartTest() {
+      currentQuestionIndex = 0;
+      score = 0;
+      wrongAnswers = [];
+      resultEl.innerHTML = "";
+      progressFill.style.width = "0%";
+      showQuestion();
+    }
+
+    // Старт
+    showQuestion();
+  </script>
+</body>
+</html>
